@@ -1,0 +1,103 @@
+id: auth_project
+project:
+  name: "AuthSystem"
+  version: 1.0
+  techStack:
+    backend: "C# (ASP.NET Core)"
+    database: "PostgreSQL"
+    storage: "Local"
+    passwordEncryption: "BCrypt"
+
+entities:
+  User:
+    fields:
+      name:
+        type: string
+        required: true
+      username:
+        type: string
+        required: true
+        unique: true
+      email:
+        type: string
+        required: true
+        validate: "must contain @"
+      phone:
+        type: string
+        required: true
+        format: "CountryCode + PhoneNumber"
+      password:
+        type: string
+        required: true
+        rules:
+          minLength: 8
+          mustContain:
+            - uppercase
+            - specialChar
+      confirmPassword:
+        type: string
+        required: true
+        mustMatch: password
+
+features:
+  registration:
+    description: "Allow user to create account"
+    endpoint: POST /api/auth/register
+    behavior:
+      - check username is unique
+      - check email contains @
+      - check password rules
+      - hash password
+      - store user locally
+      - return success alert
+
+  login:
+    description: "Allow user to login"
+    endpoint: POST /api/auth/login
+    behavior:
+      - verify email exists
+      - verify password matches hashed password
+      - return JWT token (or session)
+      - redirect to Home page
+
+ui:
+  common:
+    header:
+      topLeft: "CompanyName"
+
+  registrationPage:
+    fields:
+      - name
+      - username
+      - email
+      - phone:
+          countryCodeDropdown: true
+          phoneNumberField: true
+      - password:
+          checkStrength: true
+      - confirmPassword
+    submitButton:
+      action: "Show alert on successful registration"
+  
+  loginPage:
+    fields:
+      - email
+      - password
+    submitButton:
+      action: "Go to Home page after successful login"
+    socialIcons:
+      - github
+      - google
+      - facebook
+    redirectToRegistration: true
+
+  homePage:
+    header:
+      topRight:
+        profileIcon:
+          clickable: true
+          options:
+            - profile:
+                clickable: false
+            - logout:
+                action: "Redirect to login page"
